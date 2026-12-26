@@ -208,21 +208,15 @@ Let $F$ be the number of open cells, $S_i(t)$ the set of open cells robot $i$ se
 
 **Wasted effort**
 
-```math
-W(t) = \sum_{s \le t} \; \sum_{i=1}^{N} \; \Big| \{\, c \in S_i(s) \setminus K_i(s) \;:\; \tau(c) < s \,\} \Big|
-```
+$$W(t) = \sum_{s \le t} \ \sum_{i=1}^{N} \ \Big\vert \left\lbrace c \in S_i(s) \setminus K_i(s) \ : \ \tau(c) \lt s \right\rbrace \Big\vert$$
 
 **Algebraic connectivity.** $A(t)$ is the matrix of links, with $A_{ij}(t) = 1$ if robots $i$ and $j$ are less than $r_c$ apart and $0$ otherwise. $D(t)$ is the diagonal matrix of each robot's number of links.
 
-```math
-L(t) = D(t) - A(t), \qquad 0 = \lambda_1(t) \le \lambda_2(t) \le \dots \le \lambda_N(t)
-```
+$$L(t) = D(t) - A(t), \qquad 0 = \lambda_1(t) \le \lambda_2(t) \le \dots \le \lambda_N(t)$$
 
 **Information age.** $u_{ij}(t)$ is the newest timestamp from robot $j$ that robot $i$ holds. Relayed updates keep their original timestamp, and every timestamp starts at 0.
 
-```math
-a_{ij}(t) = t - u_{ij}(t), \qquad \bar a(t) = \frac{1}{N(N-1)} \sum_{i \ne j} a_{ij}(t)
-```
+$$a_{ij}(t) = t - u_{ij}(t), \qquad \bar{a}(t) = \frac{1}{N(N-1)} \sum_{i \ne j} a_{ij}(t)$$
 
 </details>
 
