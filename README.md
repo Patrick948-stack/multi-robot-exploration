@@ -186,7 +186,7 @@ Two things to notice. W can be larger than the number of open cells (1,217 here)
 
 <p align="center"><sub><i>Only the orange case adds to W. Drawn by the project's code.</i></sub></p>
 
-Results are reported as W/F, wasted effort divided by the number of open cells F, so that maps of different sizes can be compared.
+Results are reported as W/F, wasted effort divided by the number of open cells F. F counts every cell on the true map that isn't a wall, whether or not a robot has seen it yet. Dividing by F makes team sizes easier to compare, because larger teams explore larger maps.
 
 The other measures describe progress and the network that might explain W:
 
