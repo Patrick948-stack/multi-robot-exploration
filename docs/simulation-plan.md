@@ -1,6 +1,6 @@
 # Simulation plan: communication-constrained multi-robot exploration
 
-Owner: Patrick Mulikuza (Lehigh). Advisor: Prof. Hsuan-Wei Lee.
+Author: Patrick Mulikuza (Lehigh). Advisor: Prof. Hsuan-Wei Lee.
 
 
 ## Research question
