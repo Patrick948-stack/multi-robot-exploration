@@ -6,7 +6,7 @@ Author: Patrick Mulikuza (Lehigh). Advisor: Prof. Hsuan-Wei Lee.
 ## Research question
 How does the communication network's connectivity over time determine how much exploration effort is wasted?
 
-Hypothesis (Prof. Lee, Oct 13): snapshot measures (lambda_2) will not fully explain performance, while temporal measures (meeting frequency, information age) will. Watch-out: greedy nearest-frontier robots with shared maps may clump. That is a finding, not a bug. Wording: simulations "show", not "prove".
+Hypothesis (Prof. Lee, Oct 13): snapshot measures (lambda_2) will not fully explain performance, while temporal measures (meeting frequency, information age) will. Watch-out: greedy nearest-frontier robots with shared maps may clump.
 
 ## 1. Setup
 - Grid world, time counted in steps. Each step every robot moves one cell or stays still.
