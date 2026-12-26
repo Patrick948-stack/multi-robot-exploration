@@ -91,13 +91,6 @@ We expect temporal measures to explain wasted effort better than snapshot measur
 | **Examples** | λ₂, average number of links | Information age, how often robots meet |
 | **What they miss** | The order and timing of contacts | The detailed shape of the network at any one moment |
 
-This is a prediction to be tested, not a finding. The poster below puts the pieces together.
-
-<p align="center">
-  <img src="img/02_research_overview_dark.png" alt="Overview poster: robots exploring a grid, the communication network, connected and disconnected teams, links changing over time, wasted effort as overlap, and the research question" width="900">
-</p>
-
-<p align="center"><sub><i>The project at a glance. The poster simplifies wasted effort to "overlap", and its "Key Idea" panel states the hypothesis, which has not been tested yet. The exact definition is under <a href="#what-is-measured">What is measured</a>. Illustration generated with AI.</i></sub></p>
 
 ## Where things stand
 
