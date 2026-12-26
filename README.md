@@ -1,31 +1,103 @@
 <p align="center">
-  <img src="img/mars-rover-mission-at-sunset.png" alt="Illustration of a team of rovers exploring a Martian landscape at sunset generated with OpenAI Images 2.5" width="800">
+  <img src="img/mars-rover-mission-at-sunset.png" alt="A team of rovers exploring a Martian landscape at sunset" width="800">
 </p>
 
-<p align="center"><sub><i>Illustrative image only, not output from the simulator.</i></sub></p>
+<p align="center"><sub><i>Illustration generated with AI.</i></sub></p>
 
 # Multi-Robot Exploration: Communication and Wasted Effort
+
+**In one sentence:** when a team of robots maps an unknown place but can only talk at short range, how does the changing pattern of who can talk to whom determine how much work gets done twice?
+
+This is undergraduate research at Lehigh University, supervised by Prof. Hsuan-Wei Lee. All of the work is done in grid simulations; there is no hardware involved.
+
+| If you want to... | Go to |
+| --- | --- |
+| Understand the idea | [The setup](#the-setup) and [The question](#the-question) |
+| See how far along the project is | [Where things stand](#where-things-stand) |
+| Check the method | [How the simulation works](#how-the-simulation-works), [What is measured](#what-is-measured) and [Scope and limits](#scope-and-limits) |
+| Run it yourself | [Setup](#setup), then the [dashboard](#experiment-dashboard-fieldwork) or the [command line](#running-it-from-the-command-line) |
+
+**About the images.** Pictures captioned "Illustration generated with AI" are there to build intuition. Figures captioned "Drawn by the project's code" are computed with the simulator's own functions. Neither kind is an experimental result.
+
 ## The setup
-Imagine a team of robots sent into a building, a cave, the surface of a new planet, or any other unexplored terrain with no map. Each robot explores on its own and can share what it has learned only with teammates close enough to communicate with. The goal is to map the terrain as efficiently as possible, but limited communication gets in the way: a robot that is out of range of its teammates can end up mapping ground that another robot has already explored, without knowing it. This project studies that duplicated work.
 
-Specifically, I'm studying how the *pattern* of communication over time (which robots can communicate with each other, and how often) shapes how much exploration effort is wasted. All of the work is done in grid simulations; there is no hardware involved.
+Imagine a team of robots sent into a building, a cave, the surface of a new planet, or any other unexplored terrain with no map. Each robot explores on its own and can share what it has learned only with teammates close enough to communicate with.
 
-This is undergraduate research at Lehigh University, supervised by Prof. Hsuan-Wei Lee.
+<p align="center">
+  <img src="img/01_rover_team_concept.png" alt="Three rovers near a cave entrance joined by glowing communication links, with a fourth rover far away on its own" width="800">
+</p>
+
+<p align="center"><sub><i>Three nearby robots exchange what they know. The fourth, in the distance, keeps exploring without the team's latest map. Illustration generated with AI.</i></sub></p>
+
+The goal is to map the terrain as efficiently as possible, but limited communication gets in the way: a robot that is out of range of its teammates can end up mapping ground that another robot has already explored, without knowing it. This project studies that duplicated work.
+
+The same problem could come up wherever a team has to explore without reliable long-range communication:
+
+<p align="center">
+  <img src="img/04_applications_panel.png" alt="Three example settings: disaster response in a ruined building, cave exploration, and planetary exploration" width="700">
+</p>
+
+<p align="center"><sub><i>Settings that motivate the question. The simulator uses a simplified grid world and does not model any of these places. Illustration generated with AI.</i></sub></p>
 
 ## The question
 
-**How does the communication network's connectivity over time determine how much exploration effort is wasted?**
+> **How does the communication network's connectivity over time determine how much exploration effort is wasted?**
 
-When robots explore without a shared map, they can only learn what their teammates have found by communicating with them. A robot that hasn't heard from a teammate may map an area that teammate already covered, and that duplicated work is the wasted effort this project measures.
+The question has three parts, taken one at a time below: what *wasted effort* is, what *connectivity* is, and why *over time* matters.
+
+### Wasted effort: exploring what a teammate already explored
+
+A robot can only learn what its teammates have found by communicating with them. If it hasn't heard from a teammate, it may map an area that teammate already covered.
 
 <p align="center">
   <img src="img/futuristic-robot-coverage-map.png" alt="Two groups of robots on a grid with walls. On the left, three robots are linked by communication lines. On the right, two unlinked robots have overlapping sensing areas, with the overlap highlighted in orange" width="800">
 </p>
 
-<p align="center"><sub><i>Robots linked into a network (left) share maps and avoid repeating each other's work. Robots that are out of range (right) cannot share what they find, so both explore the same area (orange): wasted effort.</i></sub></p>
+<p align="center"><sub><i>Left: linked robots share maps, so they know what has already been explored. Right: robots out of range cannot share, so both explore the same area (orange). That is wasted effort. Illustration generated with AI.</i></sub></p>
 
-At any moment, the team's communication can be represented as a network: each robot is a node (a point in the network), and two robots are linked when they are within communication range. A standard measure of how well connected such a network is, the **algebraic connectivity (λ₂)**, is a single number calculated from the pattern of links that reflects how hard it is to split the team into groups that cannot communicate. It is zero when the team is already split and grows as the robots become more strongly linked. But λ₂ describes the network at a single instant. As robots move, links form and break, so what determines wasted effort is how information spreads across the team over the whole run. We expect temporal measures, such as how often robots meet and how out of date their information about each other is, to explain wasted effort better than snapshot measures like λ₂.
+### Connectivity: the team as a network
 
+At any moment, the team's communication can be drawn as a network. Each robot is a node (a point), and two robots are linked when they are within communication range.
+
+A standard measure of how well connected such a network is, the **algebraic connectivity (λ₂, "lambda two")** [1], is a single number calculated from the pattern of links. It is zero when the team is split into groups that cannot reach each other, and it grows as the robots become more strongly linked.
+
+<p align="center">
+  <img src="img/explain-lambda2.png" alt="Four networks of four robots. Split into two pairs: lambda two is 0. Chain: 0.59. Ring: 2. Fully linked: 4" width="850">
+</p>
+
+<p align="center"><sub><i>The same four robots, linked in four ways. More links that hold the team together mean a higher λ₂. Drawn by the project's code.</i></sub></p>
+
+### Over time: why one snapshot is not enough
+
+λ₂ describes the network at a single instant. As robots move, links form and break, so what a robot knows depends on the whole history of contacts, not just on who is in range right now.
+
+Here is a made-up example with two robots. In both cases they are linked for exactly 10 of 100 steps, so the average λ₂ is identical. What differs is *when* those 10 steps happen.
+
+<p align="center">
+  <img src="img/explain-snapshot-vs-history.png" alt="Two contact schedules, each linked for 10 of 100 steps with average lambda two of 0.2. One long contact gives an average information age of 20.2 steps. Ten short contacts give 4.2 steps" width="850">
+</p>
+
+<p align="center"><sub><i>Blue bars mark the steps when the two robots are linked. <b>Information age</b> is how many steps ago a robot last had an update from its teammate: it climbs while they are apart and drops to zero when they link. Drawn by the project's code from invented contact times.</i></sub></p>
+
+One long contact leaves the robots with information that is about five times older, on average, than ten short ones (20.2 steps against 4.2). Average λ₂ cannot see that difference.
+
+### The hypothesis
+
+We expect temporal measures to explain wasted effort better than snapshot measures.
+
+| | Snapshot measures | Temporal measures |
+| --- | --- | --- |
+| **What they ask** | How well linked is the team right now? | How has information reached each robot so far? |
+| **Examples** | λ₂, average number of links | Information age, how often robots meet |
+| **What they miss** | The order and timing of contacts | The detailed shape of the network at any one moment |
+
+This is a prediction to be tested, not a finding. The poster below puts the pieces together.
+
+<p align="center">
+  <img src="img/02_research_overview_dark.png" alt="Overview poster: robots exploring a grid, the communication network, connected and disconnected teams, links changing over time, wasted effort as overlap, and the research question" width="900">
+</p>
+
+<p align="center"><sub><i>The project at a glance. The poster simplifies wasted effort to "overlap", and its "Key Idea" panel states the hypothesis, which has not been tested yet. The exact definition is under <a href="#what-is-measured">What is measured</a>. Illustration generated with AI.</i></sub></p>
 
 ## Where things stand
 
@@ -33,55 +105,157 @@ At any moment, the team's communication can be represented as a network: each ro
 - **In progress:** reviewing the code to make sure it matches the simulation plan and the goals of the experiment, before any results are collected.
 - **Next:** once the review is done, run the small `core` sweep (team sizes 1, 2 and 4 at the two communication extremes), then the `pilot` sweep (the full design at 20 trials per setting), and review the pilot with Prof. Lee before committing to the full 100-trial `main` sweep.
 
-No results have been reported yet; numbers in the screenshots below come from short test runs used to build and check the dashboard, and are not findings. Every design decision, and the reasoning behind it, is in the full plan: [`docs/simulation-plan.md`](docs/simulation-plan.md).
+No results have been reported yet. Numbers in the example figures and screenshots below come from single runs or short test runs, and are not findings. Every design decision, and the reasoning behind it, is in the full plan: [`docs/simulation-plan.md`](docs/simulation-plan.md).
 
 ## How the simulation works
 
+Each trial is a single exploration run on a single map. This section follows a trial from the inside out: the world, one robot, the team, and then one full step.
+
+### The world
+
 <p align="center">
-  <img src="img/simulation-illustration.png" alt="Illustration of five rovers on a rocky grid. Each has a colored sensing radius, four are linked by communication beams and share a grid map, and one purple rover is out of range on its own" width="800">
+  <img src="img/03_simulation_setup_panel.png" alt="A grid world with wall blocks and three robots, each with a colored sensing area, beside a list: unknown terrain, multiple robots, limited-range communication, and maps shared only with nearby robots" width="750">
 </p>
 
-<p align="center"><sub><i>An artist's interpretation of the setup, not a frame from the actual simulator. Robots within communication range link up and merge their maps, while the purple robot is out of range and exploring on its own.</i></sub></p>
+<p align="center"><sub><i>The ingredients of a trial. The robots are spread out here so they are easy to see; in the simulator they all start near one entrance. Illustration generated with AI.</i></sub></p>
 
-Each trial is a single exploration run on a single map, and it works as follows.
-
-- **The world** is a grid of cells, each either open or a wall. Walls are placed at random, and every trial uses a newly generated map. Maps where some open cell cannot be reached from the others are discarded. The grid is sized so there are about 300 open cells per robot, which keeps the area each robot is responsible for roughly constant as the team grows.
+- **The grid** is made of cells, each either open or a wall. Walls are random rectangular blocks covering about 20% of the grid, and any block that would cut off part of the open space is rejected and redrawn. Each trial index gets its own newly generated map.
+- **The size** is set so there are about 300 open cells per robot, which keeps the area each robot is responsible for roughly constant as the team grows.
 - **Time** advances in discrete steps. On each step, every robot either moves one cell (up, down, left or right) or stays where it is.
-- **The robots** know their exact positions and sense without error. Each step, a robot observes every cell within 5 cells of it that is in its line of sight, which is traced with Bresenham's line algorithm (a standard method for drawing straight lines on a grid). Walls block the view. Robots do not collide, and all of them start near a single entrance.
-- **Each robot keeps its own map** of the cells it knows to be open, known to be walls, or still unknown.
-- **Decisions** are deliberately simple. Each robot heads for the nearest frontier on its own map (a known open cell next to an unknown one), found by breadth-first search over the cells it knows are open. Robots do not coordinate, so several may choose the same frontier. A robot picks a new goal as soon as its current one stops being a frontier.
-- **Communication** is the only way information moves between robots. Two robots are linked when they are closer than a communication range r_c. Robots connected by a link, or by a chain of links through other robots, form a group, and every robot in a group receives the group's combined map each step.
-- **A run ends** when the team as a whole has observed every open cell, or after a step limit of four times the number of open cells, whichever comes first.
+
+### One robot: sense, then head for the nearest frontier
+
+Each robot keeps **its own map**, where every cell is known to be open, known to be a wall, or still unknown. It repeats two actions.
+
+1. **Sense.** The robot observes every cell within 5 cells of it that is in its line of sight, which is traced with Bresenham's line algorithm (a standard method for drawing straight lines on a grid) [2]. Walls block the view.
+2. **Decide.** It heads for the nearest **frontier**: a known open cell next to an unknown one, or in plain words, the closest edge of what it knows [3]. "Nearest" means fewest steps, found by breadth-first search (checking cells in order of walking distance) over the cells it knows are open.
+
+<p align="center">
+  <img src="img/explain-sense-and-frontier.png" alt="Left: a robot's sensing circle with visible open cells in blue and walls hiding what is behind them. Right: the same robot's own map with frontier cells in green and a path to the nearest one" width="850">
+</p>
+
+<p align="center"><sub><i>One robot at step 10 of a real trial. Left: the true map, faded wherever the robot cannot currently see. Right: everything it has learned so far, with the edge of its knowledge in green. Drawn by the project's code.</i></sub></p>
+
+Decisions are deliberately simple. Robots do not coordinate, so several may choose the same frontier, and a robot picks a new goal as soon as its current one stops being a frontier. This keeps the experiment clean: duplicated work should depend on what the robots *know*, not on a clever strategy for spreading them out. Robots also know their exact positions, sense without error, and do not collide, so differences between ranges come from communication rather than noise.
+
+### The team: links, groups and shared maps
+
+**Communication is the only way information moves between robots.** Two robots are linked when the straight-line distance between them is less than the communication range r_c. Robots joined by a link, or by a chain of links through other robots, form a **group**, and every robot in a group receives the group's combined map each step.
+
+<p align="center">
+  <img src="img/explain-groups-and-relay.png" alt="Robots A, B and C form a chain, with B in range of both A and C; D is alone. Before sharing each robot knows only its own map. After sharing A, B and C each hold all three maps while D still has only its own" width="700">
+</p>
+
+<p align="center"><sub><i>A and C are not in range of each other, but B relays for them, so all three end up with the same map. D learns nothing new. Drawn by the project's code.</i></sub></p>
+
+### One step, in order
+
+<p align="center">
+  <img src="img/explain-step-order.png" alt="Loop of six stages: move, sense, count repeats, link, share, then record and plan, returning to move" width="850">
+</p>
+
+<p align="center"><sub><i>The order of events within one step. Drawn by the project's code.</i></sub></p>
+
+The order matters. Repeats are counted *after* sensing but *before* sharing, so the count reflects what each robot knew when it looked.
+
+**A run ends** when the team as a whole has observed every open cell, or after a step limit of four times the number of open cells, whichever comes first.
 
 ### What is varied
 
 - **Team size** N ∈ {1, 2, 4, 8, 16, 32}.
 - **Communication range** r_c ∈ {0, 3, 6, 12, unlimited}, measured in cells. A range of 0 means no communication at all; an unlimited range means every robot is always linked to every other.
-- **At least 100 trials** for each combination. Trials are paired across ranges: for a given team size, trial *k* uses the same map, starting cells and random choices at every range, so the only thing that differs is r_c.
+- **At least 100 trials** for each combination.
+
+Trials are **paired** across ranges: for a given team size, trial *k* uses the same map, starting cells and random seeds at every range, so the only setting that differs is r_c. It is like giving the same exam under different conditions, so that a harder map cannot be mistaken for the effect of communication.
+
+<p align="center">
+  <img src="img/explain-same-map-three-ranges.png" alt="The same map explored by four robots at three ranges. No communication: W is 2,077, done at step 208. Range 6: W is 1,222, done at step 239. Unlimited: W is 0, done at step 156" width="900">
+</p>
+
+<p align="center"><sub><i>One paired trial: four robots, one map, three ranges. Orange cells were rediscovered at least once. A single run shown to explain the design, not a finding. Drawn by the project's code.</i></sub></p>
+
+Two things to notice. W can be larger than the number of open cells (1,217 here), because several robots can each rediscover the same cell. And in this one run, range 6 wasted less effort than no communication yet took longer to finish, which is why wasted effort and completion time are measured separately.
 
 ### What is measured
 
-- **Coverage:** the fraction of open cells observed by at least one robot, tracked over time.
-- **Wasted effort (W):** the running count of repeated discoveries. A repeated discovery happens when a robot observes an open cell that is unknown on its own map, even though another robot already observed that cell on an earlier step.
-- **Mean degree:** the average number of direct links each robot has.
-- **Algebraic connectivity (λ₂):** as described above, computed at every step.
-- **Connected fraction:** the share of steps in which every robot can reach every other through links.
-- **Information age:** for each pair of robots, how many steps have passed since one last received an update from the other, either directly or relayed through teammates.
-- **Meetings:** the moments when a link forms between two robots that were not linked on the previous step.
+**Wasted effort (W)** is the main outcome: the running count of repeated discoveries. A repeated discovery happens when a robot observes an open cell that is unknown on its own map, even though another robot already observed that cell on an earlier step. Four cases show where the line is drawn:
+
+<p align="center">
+  <img src="img/explain-wasted-effort.png" alt="Four cases for robots A and B. First discovery: W plus 0. Repeated discovery, where B sees a cell A saw earlier and never shared: W plus 1. Already shared: W plus 0. Seen on the same step: W plus 0" width="850">
+</p>
+
+<p align="center"><sub><i>Only the orange case adds to W. Drawn by the project's code.</i></sub></p>
+
+Results are reported as W/F, wasted effort divided by the number of open cells F, so that maps of different sizes can be compared.
+
+The other measures describe progress and the network that might explain W:
+
+| Measure | Plain meaning | How it is computed |
+| --- | --- | --- |
+| **Coverage** | How much of the map the team has found | Fraction of open cells observed by at least one robot, over time |
+| **Mean degree** | How many teammates a robot can talk to directly | Average number of direct links per robot |
+| **Algebraic connectivity (λ₂)** | How strongly the team holds together right now | Second-smallest eigenvalue of the network's Laplacian matrix L = D − A |
+| **Connected fraction** | How often the whole team is in one group | Share of steps in which every robot can reach every other through links |
+| **Information age** | How out of date a robot's news from a teammate is | Steps since the newest update that robot *i* holds from robot *j* was made (relayed updates keep their original time), averaged over all ordered pairs |
+| **Meetings** | How often robots come back into contact | Number of times a link forms between two robots that were not linked on the previous step |
+
+<details>
+<summary><b>The same definitions in mathematical form</b></summary>
+
+<br>
+
+Let $F$ be the number of open cells, $S_i(t)$ the set of open cells robot $i$ senses at step $t$, $K_i(t)$ the set of open cells known on its map just before sensing at step $t$, and $\tau(c)$ the step at which any robot first observed cell $c$.
+
+**Wasted effort**
+
+```math
+W(t) = \sum_{s \le t} \; \sum_{i=1}^{N} \; \Big| \{\, c \in S_i(s) \setminus K_i(s) \;:\; \tau(c) < s \,\} \Big|
+```
+
+**Algebraic connectivity.** $A(t)$ is the matrix of links, with $A_{ij}(t) = 1$ if robots $i$ and $j$ are less than $r_c$ apart and $0$ otherwise. $D(t)$ is the diagonal matrix of each robot's number of links.
+
+```math
+L(t) = D(t) - A(t), \qquad 0 = \lambda_1(t) \le \lambda_2(t) \le \dots \le \lambda_N(t)
+```
+
+**Information age.** $u_{ij}(t)$ is the newest timestamp from robot $j$ that robot $i$ holds. Relayed updates keep their original timestamp, and every timestamp starts at 0.
+
+```math
+a_{ij}(t) = t - u_{ij}(t), \qquad \bar a(t) = \frac{1}{N(N-1)} \sum_{i \ne j} a_{ij}(t)
+```
+
+</details>
 
 ### Checks before collecting results
 
-The simulator has to pass two sanity checks before its results can be trusted. With r_c = 0, every robot should behave exactly as it would if it were exploring alone. With unlimited range, every robot should hold the same map after each sharing step, as if the whole team shared a single map.
+The simulator has to pass two sanity checks before its results can be trusted. They sit at the two extremes of communication, where the right answer is known in advance.
 
-The main figure will show wasted effort per open cell against communication range, with one line for each team size.
+- **With r_c = 0,** every robot should behave exactly as it would if it were exploring alone.
+- **With unlimited range,** every robot should hold the same map after each sharing step, as if the whole team shared a single map, and W should be 0.
+
+### How the question will be answered
+
+The main figure will show wasted effort per open cell (W/F) against communication range, with one line for each team size. The key comparison is then whether information age predicts wasted effort better than λ₂ does, using rank correlation, R² and, as the main basis, prediction on held-out trials. Results will be reported as medians with 25th and 75th percentiles, together with the share of runs that finished. The held-out and time-window analyses wait until the pilot has been reviewed; the details are in the [full plan](docs/simulation-plan.md).
+
+### Scope and limits
+
+The model is simplified on purpose, and that limits what it can show.
+
+- **Steps are not seconds.** Turning, acceleration and computing time are not modeled, so there are no claims about real-world duration.
+- **Communication is idealized.** Within a group, maps are shared instantly and without loss, delay or bandwidth limits, and walls do not block links.
+- **Sensing and positioning are error-free.**
+- **Larger teams get larger maps.** Comparisons across N therefore reflect both team size and map size.
+- **λ₂ is not directly comparable across team sizes,** so comparisons are made within each N, and λ₂/N is reported as well.
+- **The network measures are associations.** Changing r_c on paired maps estimates its effect within this simulator, but a link between information age and W would not by itself prove that one causes the other.
+- **W is not all waste.** It counts repeated discoveries, not extra travel or energy.
 
 ## What's in the repo
 
 ```text
 configs/   experiment settings, one JSON file per sweep
-docs/      simulation plan
+docs/      simulation plan and a beginner's guide to the code
 figures/   plots and animations made from results
-img/       illustrative images (not experiment output)
+img/       illustrations, explanatory figures and dashboard screenshots
 results/   raw and summarized trial output
 src/       simulator code
 tests/     automated checks
@@ -94,6 +268,7 @@ Inside `src/`:
 - `analysis.py` turns a results folder into figures and summary tables.
 - `animate.py` draws a single run as an animated GIF.
 - `dashboard.py` serves the local experiment dashboard.
+- `readme_figures.py` redraws the explanatory figures in this README (`img/explain-*.png`).
 
 `tests/` holds three groups of checks: `test_sanity_checks.py` (the two checks described above), `test_components.py` (map generation, movement, sensing, frontiers, goal choice, links and the wasted-effort count) and `test_dashboard.py` (the dashboard produces the same trials as the command line).
 
@@ -154,6 +329,7 @@ The dashboard calls the same code as the command line (`simulator.py`, `experime
 </p>
 
 <p align="center"><sub><i>The same trial at step 60, with the true map on the right. Hovering over robot 1 shows it has been out of contact for 41 steps and is standing on a cell it rediscovered.</i></sub></p>
+
 - Settings that differ from the plan (replanning rule, obstacle density, open cells per robot, sensing radius, step cap, seed) sit under **Plan settings**, which shows how many have been changed. **Reset to plan values** puts them back.
 
 ### Workspace: sweep
@@ -270,6 +446,18 @@ Every random choice in the project comes from a single recorded master seed (a s
 
 - [`docs/simulation-plan.md`](docs/simulation-plan.md): the full plan, the decisions behind it, and the questions that are still open.
 - [`docs/how-the-simulation-was-built.md`](docs/how-the-simulation-was-built.md): a beginner-friendly walkthrough of the code, explaining how each part works and why it was built that way, with screenshots.
+
+## References
+
+1. M. Fiedler, "Algebraic connectivity of graphs," *Czechoslovak Mathematical Journal*, vol. 23, no. 2, pp. 298–305, 1973. [doi:10.21136/CMJ.1973.101168](https://doi.org/10.21136/CMJ.1973.101168)
+2. J. E. Bresenham, "Algorithm for computer control of a digital plotter," *IBM Systems Journal*, vol. 4, no. 1, pp. 25–30, 1965.
+3. B. Yamauchi, "A frontier-based approach for autonomous exploration," in *Proc. IEEE CIRA*, pp. 146–151, 1997. [IEEE Xplore](https://ieeexplore.ieee.org/document/613851)
+
+Three further papers shaped the design choices recorded in the [simulation plan](docs/simulation-plan.md):
+
+- J. Faigl and M. Kulich, "On benchmarking of frontier-based multi-robot exploration strategies," in *Proc. European Conference on Mobile Robots (ECMR)*, pp. 1–8, 2015. [doi:10.1109/ECMR.2015.7324183](https://doi.org/10.1109/ECMR.2015.7324183)
+- Y. Xu et al., "Explore-Bench: Data sets, metrics and evaluations for frontier-based and deep-reinforcement-learning-based autonomous exploration," in *Proc. IEEE ICRA*, pp. 6225–6231, 2022. [doi:10.1109/ICRA46639.2022.9812344](https://doi.org/10.1109/ICRA46639.2022.9812344)
+- K. Pongsirijinda et al., "MEF-Explore: Communication-constrained multi-robot entropy-field-based exploration," *IEEE Transactions on Automation Science and Engineering*, vol. 22, pp. 16062–16078, 2025. [doi:10.1109/TASE.2025.3575237](https://doi.org/10.1109/TASE.2025.3575237)
 
 ## License
 
