@@ -1,7 +1,7 @@
 # Simulation plan: communication-constrained multi-robot exploration
 
 Owner: Patrick Mulikuza (Lehigh). Advisor: Prof. Hsuan-Wei Lee.
-Source of truth: the email "Research update and simulation plan for your feedback" (sent early Nov 2026), plus decisions and clarifications logged below. If this file and a later decision disagree, the "Decisions and changes" section wins.
+
 
 ## Research question
 How does the communication network's connectivity over time determine how much exploration effort is wasted?
