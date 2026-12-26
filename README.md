@@ -197,19 +197,47 @@ The other measures describe progress and the network that might explain W:
 
 <br>
 
-Let $F$ be the number of open cells, $S_i(t)$ the set of open cells robot $i$ senses at step $t$, $K_i(t)$ the set of open cells known on its map just before sensing at step $t$, and $\tau(c)$ the step at which any robot first observed cell $c$.
+Symbols used throughout:
+
+- $N$ is the number of robots, and $i$ and $j$ each stand for one robot.
+- $t$ is the current step.
+- $r_c$ is the communication range.
 
 **Wasted effort**
 
 $$W(t) = \sum_{s \le t} \ \sum_{i=1}^{N} \ \Big\vert \left\lbrace c \in S_i(s) \setminus K_i(s) \ : \ \tau(c) \lt s \right\rbrace \Big\vert$$
 
-**Algebraic connectivity.** $A(t)$ is the matrix of links, with $A_{ij}(t) = 1$ if robots $i$ and $j$ are less than $r_c$ apart and $0$ otherwise. $D(t)$ is the diagonal matrix of each robot's number of links.
+- $s$ is any step from 0 up to the current step $t$.
+- $c$ is a single cell.
+- $S_i(s)$ is the set of open cells robot $i$ senses at step $s$.
+- $K_i(s)$ is the set of open cells already on robot $i$'s own map just before it senses at step $s$.
+- $\setminus$ means "without", so $S_i(s) \setminus K_i(s)$ is the cells robot $i$ senses that are new to it.
+- $\tau(c)$ is the step at which any robot on the team first observed cell $c$.
+- The colon means "such that", and the vertical bars mean "how many cells are in this set".
+
+*In words:* at each step, for each robot, count the open cells that are new to that robot but were already seen by a teammate on an earlier step. Add up those counts over all robots and all steps so far.
+
+**Algebraic connectivity**
 
 $$L(t) = D(t) - A(t), \qquad 0 = \lambda_1(t) \le \lambda_2(t) \le \dots \le \lambda_N(t)$$
 
-**Information age.** $u_{ij}(t)$ is the newest timestamp from robot $j$ that robot $i$ holds. Relayed updates keep their original timestamp, and every timestamp starts at 0.
+- $A(t)$ is the $N \times N$ table of links: $A_{ij}(t) = 1$ if two different robots $i$ and $j$ are less than $r_c$ apart, and $0$ otherwise.
+- $D(t)$ has each robot's number of links on its diagonal and $0$ everywhere else.
+- $L(t)$ is the Laplacian matrix, which combines the two.
+- $\lambda_1(t)$ to $\lambda_N(t)$ are the eigenvalues of $L(t)$, sorted from smallest to largest.
+
+*In words:* write the network as a matrix, find its eigenvalues, and take the second smallest, $\lambda_2(t)$. The smallest is always 0. The second is 0 when the team is split into separate groups and positive when every robot can reach every other through links. It is not defined for a single robot.
+
+**Information age**
 
 $$a_{ij}(t) = t - u_{ij}(t), \qquad \bar{a}(t) = \frac{1}{N(N-1)} \sum_{i \ne j} a_{ij}(t)$$
+
+- $u_{ij}(t)$ is the step at which the newest update robot $i$ holds from robot $j$ was made. Relayed updates keep their original step, and every value starts at 0.
+- $a_{ij}(t)$ is the age of that update, in steps.
+- $\bar{a}(t)$ is the average age over the whole team.
+- $i \ne j$ means every ordered pair of different robots. There are $N(N-1)$ of them.
+
+*In words:* for each robot, ask how many steps old its latest news from each teammate is, then average over all pairs. It is 0 when the whole team is connected, and it is not defined for a single robot.
 
 </details>
 
